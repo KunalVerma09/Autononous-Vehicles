@@ -27,7 +27,7 @@ def spawn_garbage(world, blueprint_library):
     garbage_bp = blueprint_library.find('static.prop.bin')
     spawn_points = world.get_map().get_spawn_points()
 
-    for i in range(50):
+    for i in range(30):
         loc = random.choice(spawn_points).location
         loc.z = 0.0
         transform = carla.Transform(loc, carla.Rotation(yaw=random.uniform(0, 360)))
@@ -42,7 +42,7 @@ def spawn_pedestrians(world, blueprint_library, client):
     walker_controllers = []
 
     spawn_points = []
-    for i in range(300):
+    for i in range(30):
         spawn_point = carla.Transform()
         loc = world.get_random_location_from_navigation()
         if loc:
@@ -87,7 +87,7 @@ def spawn_traffic(world, blueprint_library, traffic_manager):
     vehicle_bp = blueprint_library.filter('vehicle.*.*')
     vehicles = []
 
-    for i in range(200):
+    for i in range(10):
         bp = random.choice(vehicle_bp)
         if bp.has_attribute('color'):
             bp.set_attribute('color', random.choice(bp.get_attribute('color').recommended_values))
@@ -109,10 +109,10 @@ def spawn_traffic(world, blueprint_library, traffic_manager):
 # --------------------------------------------------------
 def main():
     client = carla.Client('localhost', 2000)
-    client.set_timeout(10.0)
-    world = client.load_world('Town10HD_Opt')
+    client.set_timeout(10000.0)
+    world = client.load_world('Town03')
     blueprint_library = world.get_blueprint_library()
-    traffic_manager = client.get_trafficmanager(8000)
+    traffic_manager = client.get_trafficmanager(80)
     traffic_manager.set_synchronous_mode(False)
 
     # Clean world
