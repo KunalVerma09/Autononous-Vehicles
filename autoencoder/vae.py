@@ -26,11 +26,12 @@ class VariationalAutoencoder(nn.Module):
     def __init__(self, latent_dims):
         super(VariationalAutoencoder, self).__init__()
         self.model_file = os.path.join('autoencoder/model', 'var_autoencoder.pth')
+        self.device = device
         self.encoder = VariationalEncoder(latent_dims)
         self.decoder = Decoder(latent_dims)
 
     def forward(self, x):
-        x = x.to(device)
+        x = x.to(self.device)
         z = self.encoder(x)
         return self.decoder(z)
     
@@ -47,15 +48,16 @@ class VariationalAutoencoder(nn.Module):
 def train(model, trainloader, optim):
     model.train()
     train_loss = 0.0
-    for(x, _) in trainloader:
+    for x, _ in trainloader:
         # Move tensor to the proper device
         x = x.to(device)
         x_hat = model(x)
-        loss = ((x - x_hat)**2).sum() + model.encoder.kl
+        total_per_sample = ((x - x_hat)**2).view(x.size(0), -1).sum(dim=1) + model.encoder.kl
+        loss = total_per_sample.mean()
         optim.zero_grad()
         loss.backward()
         optim.step()
-        train_loss+=loss.item()
+        train_loss += total_per_sample.sum().item()
     return train_loss / len(trainloader.dataset)
 
 
@@ -67,12 +69,9 @@ def test(model, testloader):
         for x, _ in testloader:
             # Move tensor to the proper device
             x = x.to(device)
-            # Encode data
-            encoded_data = model.encoder(x)
-            # Decode data
             x_hat = model(x)
-            loss = ((x - x_hat)**2).sum() + model.encoder.kl
-            val_loss += loss.item()
+            total_per_sample = ((x - x_hat)**2).view(x.size(0), -1).sum(dim=1) + model.encoder.kl
+            val_loss += total_per_sample.sum().item()
 
     return val_loss / len(testloader.dataset)
 

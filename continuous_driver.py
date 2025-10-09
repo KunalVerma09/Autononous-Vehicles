@@ -16,6 +16,7 @@ from simulation.connection import ClientConnection
 from simulation.environment import CarlaEnvironment
 from parameters import *
 
+logging.basicConfig(level=logging.INFO)
 
 def parse_args():
     
@@ -33,6 +34,7 @@ def parse_args():
     parser.add_argument('--load-checkpoint', type=bool, default=MODEL_LOAD, help='resume training?')
     parser.add_argument('--torch-deterministic', type=lambda x:bool(strtobool(x)), default=True, nargs='?', const=True, help='if toggled, `torch.backends.cudnn.deterministic=False`')
     parser.add_argument('--cuda', type=lambda x:bool(strtobool(x)), default=True, nargs='?', const=True, help='if toggled, cuda will not be enabled by deafult')
+    parser.add_argument('--scenario', type=str, default=None, help='optional scenario to spawn in the environment (e.g. "indian_roads")')
     args = parser.parse_args()
     
     return args
@@ -110,9 +112,9 @@ def runner():
         logging.error("Connection has been refused by the server.")
         ConnectionRefusedError
     if train:
-        env = CarlaEnvironment(client, world,town)
+        env = CarlaEnvironment(client, world, town, scenario=args.scenario)
     else:
-        env = CarlaEnvironment(client, world,town, checkpoint_frequency=None)
+        env = CarlaEnvironment(client, world, town, checkpoint_frequency=None, scenario=args.scenario)
     encode = EncodeState(LATENT_DIM)
 
 

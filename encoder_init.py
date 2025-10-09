@@ -14,8 +14,9 @@ class EncodeState():
 
             for params in self.conv_encoder.parameters():
                 params.requires_grad = False
-        except:
+        except Exception as e:
             print('Encoder could not be initialized.')
+            print(e)
             sys.exit()
     
     def process(self, observation):

@@ -10,6 +10,8 @@ class Decoder(nn.Module):
     def __init__(self, latent_dims):
         super().__init__()
         self.model_file = os.path.join('autoencoder/model', 'decoder_model.pth')
+        self.device = device
+        
         self.decoder_linear = nn.Sequential(
             nn.Linear(latent_dims, 1024),
             nn.LeakyReLU(),
@@ -31,13 +33,20 @@ class Decoder(nn.Module):
             nn.Sigmoid())
         
     def forward(self, x):
+        x = x.to(self.device)
         x = self.decoder_linear(x)
         x = self.unflatten(x)
         x = self.decoder(x)
         return x
 
     def save(self):
-        torch.save(self.state_dict(), self.model_file)
+        model_dir = os.path.dirname(self.model_file) or '.'
+        os.makedirs(model_dir, exist_ok=True)
+
+        cpu_state = {k: v.cpu() for k, v in self.state_dict().items()}
+        torch.save(cpu_state, self.model_file)
 
     def load(self):
-        self.load_state_dict(torch.load(self.model_file))
+        state = torch.load(self.model_file, map_location=self.device)
+        self.load_state_dict(state)
+        self.to(self.device)
